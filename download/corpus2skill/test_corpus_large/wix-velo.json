@@ -1,0 +1,26 @@
+[
+  {
+    "id": "117310195d4e",
+    "title": "Velo Development Platform",
+    "contents": "Enable Velo in Dev Mode for full-stack JavaScript development. Write frontend code with $w() selectors and backend code in web modules. Access databases, external APIs, and scheduled jobs.",
+    "topic": "wix-velo"
+  },
+  {
+    "id": "347165b6b10a",
+    "title": "Database Collections",
+    "contents": "Create collections in Content Manager. Define fields and data types. Set read/write permissions. Connect to page elements with datasets. Query data using wix-data API in Velo code.",
+    "topic": "wix-velo"
+  },
+  {
+    "id": "675f6428e9b1",
+    "title": "Custom Forms with Velo",
+    "contents": "Build custom forms with validation using Velo. Submit data to collections. Send email notifications on form submission. Implement multi-step forms. Add conditional logic and dynamic fields.",
+    "topic": "wix-velo"
+  },
+  {
+    "id": "15bfe0cf1a32",
+    "title": "HTTP Functions",
+    "contents": "Create HTTP endpoints in backend code for external API integrations. Define GET, POST, PUT, DELETE handlers. Secure endpoints with API keys stored in Secrets Manager. Return JSON responses.",
+    "topic": "wix-velo"
+  }
+]

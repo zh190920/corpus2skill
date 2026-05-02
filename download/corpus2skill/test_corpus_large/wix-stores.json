@@ -1,0 +1,44 @@
+[
+  {
+    "id": "983ce55d8ed3",
+    "title": "Setting Up Your Online Store",
+    "contents": "Install Wix Stores from the App Market. Follow the setup wizard to configure store settings including currency, shipping, and payment. Your store dashboard provides an overview of sales, orders, and inventory.",
+    "topic": "wix-stores"
+  },
+  {
+    "id": "40f6265f3821",
+    "title": "Adding Products",
+    "contents": "Add products from your store dashboard by clicking Add Product. Configure name, description, price, images, and variants. Products can be physical items, digital downloads, or services. Each product can belong to multiple categories.",
+    "topic": "wix-stores"
+  },
+  {
+    "id": "25ca518b67c4",
+    "title": "Product Variants and Options",
+    "contents": "Create product variants for different sizes, colors, or materials. Each variant can have its own price, SKU, and inventory tracking. Use the Options panel to add variant choices like Size (S/M/L) or Color.",
+    "topic": "wix-stores"
+  },
+  {
+    "id": "58ad84eeee3c",
+    "title": "Inventory Management",
+    "contents": "Track stock levels, set low-stock alerts, and manage product availability. Import/export inventory data using CSV files. Enable automatic stock deduction when orders are placed. Set back-in-stock notifications for customers.",
+    "topic": "wix-stores"
+  },
+  {
+    "id": "5bda186c4306",
+    "title": "Store Categories and Collections",
+    "contents": "Organize products into categories for easier navigation. Create custom collections based on conditions (e.g., all products under $50). Categories appear in your store navigation, collections can be featured on your homepage.",
+    "topic": "wix-stores"
+  },
+  {
+    "id": "5be32ee845de",
+    "title": "Discount Codes and Promotions",
+    "contents": "Create discount codes: percentage off, fixed amount, or free shipping. Set conditions like minimum order, specific products, or customer groups. Schedule promotions with start/end dates. Limit usage per customer.",
+    "topic": "wix-stores"
+  },
+  {
+    "id": "846dd9bb01b3",
+    "title": "Abandoned Cart Recovery",
+    "contents": "Enable abandoned cart emails to recover lost sales. Configure email timing: first reminder at 1 hour, second at 24 hours. Include direct cart links. Track recovery rates in your analytics dashboard.",
+    "topic": "wix-stores"
+  }
+]

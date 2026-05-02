@@ -1,0 +1,32 @@
+[
+  {
+    "id": "b4014abf05b7",
+    "title": "Email Campaign Creation",
+    "contents": "Create email campaigns from Marketing & SEO > Email Marketing. Use templates or design from scratch. Add content blocks, products, and buttons. Set subject line and preview text. Schedule or send immediately.",
+    "topic": "wix-marketing"
+  },
+  {
+    "id": "5c05be50b4cb",
+    "title": "Email Automations",
+    "contents": "Set up automated sequences: Welcome Email (new subscriber), Abandoned Cart (1 hour + 24 hours), Post-Purchase (thank you + review request), Win-Back (30/60/90 day inactive subscribers).",
+    "topic": "wix-marketing"
+  },
+  {
+    "id": "b332afca7cfd",
+    "title": "Social Media Integration",
+    "contents": "Connect social media accounts to auto-post blog content. Display social feeds on your site. Add social sharing buttons. Track social referral traffic in analytics.",
+    "topic": "wix-marketing"
+  },
+  {
+    "id": "38c6d3a6a835",
+    "title": "Subscriber Segmentation",
+    "contents": "Create targeted segments based on purchase history, email engagement, site activity, and custom fields. Send personalized campaigns to each segment for higher conversion rates.",
+    "topic": "wix-marketing"
+  },
+  {
+    "id": "6d15c782aef6",
+    "title": "Marketing Analytics",
+    "contents": "Track campaign performance: open rates, click-through rates, bounce rates, unsubscribe rates, and revenue attributed to campaigns. Average open rate benchmark: 20-25%.",
+    "topic": "wix-marketing"
+  }
+]

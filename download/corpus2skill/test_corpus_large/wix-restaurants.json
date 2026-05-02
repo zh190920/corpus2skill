@@ -1,0 +1,38 @@
+[
+  {
+    "id": "567df980719f",
+    "title": "Restaurant Menu Setup",
+    "contents": "Create menu categories (Starters, Mains, Desserts, Drinks). Add items with name, description, price, and dietary labels. Configure modifiers for size options and add-ons. Set item availability by time of day.",
+    "topic": "wix-restaurants"
+  },
+  {
+    "id": "2d90d5d365cf",
+    "title": "Online Ordering",
+    "contents": "Enable online ordering for takeout and delivery. Customers browse menu, add items with modifiers, select ordering type, and pay online. You receive order notifications on your device and dashboard.",
+    "topic": "wix-restaurants"
+  },
+  {
+    "id": "fc4726ea7078",
+    "title": "Delivery Configuration",
+    "contents": "Set delivery radius and zones with different minimum orders. Configure delivery fees by zone. Estimate delivery times. Integrate with third-party delivery services like DoorDash Drive.",
+    "topic": "wix-restaurants"
+  },
+  {
+    "id": "45f8c77fc662",
+    "title": "Table Reservations",
+    "contents": "Enable online table booking. Configure table layout and capacity. Set reservation time slots. Manage availability and blackout dates. Send confirmation and reminder emails.",
+    "topic": "wix-restaurants"
+  },
+  {
+    "id": "ef4bd9e64e82",
+    "title": "Kitchen Display System",
+    "contents": "Connect a kitchen display to show incoming orders in real-time. Orders are organized by time received. Mark items as in-progress or completed. Integrate with receipt printers.",
+    "topic": "wix-restaurants"
+  },
+  {
+    "id": "b975b393f833",
+    "title": "Restaurant Analytics",
+    "contents": "Track order volume, popular items, peak hours, and revenue. Analyze customer preferences and ordering patterns. Export reports for accounting and menu optimization.",
+    "topic": "wix-restaurants"
+  }
+]

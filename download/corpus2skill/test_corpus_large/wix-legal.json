@@ -1,0 +1,26 @@
+[
+  {
+    "id": "4f392c0ed93d",
+    "title": "Cookie Consent Setup",
+    "contents": "Enable cookie consent banner in Settings > Privacy & Cookies. Choose banner style and configure consent categories: Essential, Analytics, Marketing, Functional. Wix auto-generates a linked cookie policy.",
+    "topic": "wix-legal"
+  },
+  {
+    "id": "86813857b490",
+    "title": "Privacy Policy",
+    "contents": "Generate a privacy policy based on your site features. Covers what data you collect, how you use it, who you share it with, user rights, and data retention. Publish and link from your site footer.",
+    "topic": "wix-legal"
+  },
+  {
+    "id": "2da970cfaee6",
+    "title": "GDPR Compliance",
+    "contents": "For sites with European visitors: enable cookie consent, publish privacy policy, provide data export, honor deletion requests, and sign Wix's Data Processing Agreement in Settings > Privacy.",
+    "topic": "wix-legal"
+  },
+  {
+    "id": "8a5fcd7b9a5d",
+    "title": "Terms and Conditions",
+    "contents": "Create a Terms of Use page. Add mandatory acceptance checkbox at checkout: Store > Store Settings > Checkout > Enable Terms & Conditions. Link to your terms page. Customers must accept before purchasing.",
+    "topic": "wix-legal"
+  }
+]

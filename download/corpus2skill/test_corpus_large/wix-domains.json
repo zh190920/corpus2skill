@@ -1,0 +1,38 @@
+[
+  {
+    "id": "6d4fa52d67a5",
+    "title": "Purchasing a Domain",
+    "contents": "Buy a domain directly through Wix: go to Domains > Get a New Domain, search for your name, select and purchase. The domain is automatically connected to your Wix site. WHOIS privacy is included free.",
+    "topic": "wix-domains"
+  },
+  {
+    "id": "002c2e60a5c0",
+    "title": "Connecting an Existing Domain",
+    "contents": "Connect a domain from another registrar: update A record to Wix IP, CNAME www to www.wixdns.net. DNS propagation takes up to 48 hours. Follow step-by-step instructions in your dashboard.",
+    "topic": "wix-domains"
+  },
+  {
+    "id": "4d9a0be0843e",
+    "title": "DNS Records Management",
+    "contents": "Manage A records, CNAME records, MX records, and TXT records from your Wix dashboard. A records point to Wix IPs, CNAME for www alias, MX for email routing, TXT for verification and SPF/DKIM.",
+    "topic": "wix-domains"
+  },
+  {
+    "id": "33576c094a0a",
+    "title": "Domain Transfer to Wix",
+    "contents": "Transfer a domain to Wix: unlock at current registrar, get EPP code, initiate transfer in Wix dashboard. Transfer includes 1-year renewal. Process takes 5-7 days. Your site stays live during transfer.",
+    "topic": "wix-domains"
+  },
+  {
+    "id": "4b0fa6147994",
+    "title": "SSL Certificate",
+    "contents": "All Wix sites receive a free SSL certificate. HTTPS is enforced automatically. This encrypts data, improves SEO rankings, builds visitor trust, and is required for accepting payments.",
+    "topic": "wix-domains"
+  },
+  {
+    "id": "42202ae9a778",
+    "title": "Subdomain Management",
+    "contents": "Create subdomains like shop.yourdomain.com for different sections. Manage subdomains from Domains > Subdomains. Point subdomains to specific pages on your site.",
+    "topic": "wix-domains"
+  }
+]

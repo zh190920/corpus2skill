@@ -1,0 +1,44 @@
+[
+  {
+    "id": "dbd542e0a77b",
+    "title": "Setting Up Wix Payments",
+    "contents": "Wix Payments is the built-in payment solution. To set up, go to Settings > Accept Payments and click Get Started under Wix Payments. Complete the application form with your business details. You need to choose an account type: Individual/Sole Proprietor or Company/LLC. Approval typically takes 1-3 business days.",
+    "topic": "wix-payments"
+  },
+  {
+    "id": "ea5594b3c50a",
+    "title": "Wix Payments Account Types",
+    "contents": "When setting up Wix Payments, you choose between Individual (sole proprietor) and Company (LLC, corporation) account types. Important: You cannot change your account type directly in the dashboard. To switch from sole proprietorship to LLC, you must contact Wix Customer Care to close the current account and set up a new one.",
+    "topic": "wix-payments"
+  },
+  {
+    "id": "711ef6898d71",
+    "title": "Payment Processing Times",
+    "contents": "Standard payment processing takes 2-5 business days. The first payment may take up to 7 days for initial verification. Subsequent payments typically arrive in 2-5 business days. Payouts are made to your linked bank account.",
+    "topic": "wix-payments"
+  },
+  {
+    "id": "ee4c90a20e4c",
+    "title": "Accepted Payment Methods",
+    "contents": "Wix Payments accepts credit cards (Visa, Mastercard, Amex, Discover), debit cards, Apple Pay, Google Pay, iDEAL (Netherlands), and SEPA Direct Debit (EU). You can also integrate PayPal and Stripe as additional payment providers.",
+    "topic": "wix-payments"
+  },
+  {
+    "id": "60363228ac61",
+    "title": "Payout Schedule Configuration",
+    "contents": "Configure your payout schedule: Daily, Weekly (choose your day), or Monthly payouts. Minimum payout is $1.00 USD. If your balance is below minimum, it rolls over. Change your schedule in Wix Payments > Settings > Payout Schedule.",
+    "topic": "wix-payments"
+  },
+  {
+    "id": "cad10a2f46a2",
+    "title": "Multi-Currency Support",
+    "contents": "Enable multi-currency to accept international payments. Automatic conversion uses real-time exchange rates updated every 6 hours. You can also set manual prices per currency. Currency conversion fee is 1-2% above interbank rate for cross-currency payouts.",
+    "topic": "wix-payments"
+  },
+  {
+    "id": "cc1635293429",
+    "title": "Handling Chargebacks",
+    "contents": "If a customer disputes a charge, you'll receive a chargeback notification. Respond within the deadline with evidence. If the transaction had liability shift (3D Secure), the card issuer bears the cost. Maintain records of all transactions and communications.",
+    "topic": "wix-payments"
+  }
+]

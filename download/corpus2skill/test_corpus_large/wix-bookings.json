@@ -1,0 +1,38 @@
+[
+  {
+    "id": "8c3a21eccc4f",
+    "title": "Setting Up Wix Bookings",
+    "contents": "Install Wix Bookings from the App Market. Create services as one-on-one appointments, group classes, or courses. Set duration, price, staff assignment, and location for each service.",
+    "topic": "wix-bookings"
+  },
+  {
+    "id": "43c0999d147d",
+    "title": "Staff Scheduling",
+    "contents": "Add staff members and set their working hours and availability. Assign them to specific services. Configure buffer time between appointments. Set minimum notice period for bookings.",
+    "topic": "wix-bookings"
+  },
+  {
+    "id": "bf1b1ab8a59e",
+    "title": "Group Classes",
+    "contents": "Create group classes with capacity limits. Set recurring schedules (weekly, bi-weekly). Manage waitlists when classes are full. Send reminders to participants automatically.",
+    "topic": "wix-bookings"
+  },
+  {
+    "id": "f99671b710f7",
+    "title": "Payment Collection for Bookings",
+    "contents": "Collect payments at booking or at service completion. Require credit card to secure booking. Set no-show fees and cancellation policies. Integrate with Wix Payments or PayPal.",
+    "topic": "wix-bookings"
+  },
+  {
+    "id": "66683bbf10d2",
+    "title": "Calendar Management",
+    "contents": "View and manage your booking calendar. Set business hours and timezone. Block time for holidays and personal days. Enable clients to book in a specified advance window.",
+    "topic": "wix-bookings"
+  },
+  {
+    "id": "39e20f5ae399",
+    "title": "Course Programs",
+    "contents": "Create multi-session courses with a fixed schedule. Set pricing for the full course or per session. Track attendance and completion. Issue certificates upon completion.",
+    "topic": "wix-bookings"
+  }
+]
