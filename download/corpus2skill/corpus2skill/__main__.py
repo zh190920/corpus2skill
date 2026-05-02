@@ -70,6 +70,7 @@ def cmd_query(args):
         llm_api_key=args.llm_key,
         llm_model=args.llm_model,
         max_turns=args.max_turns,
+        tool_strategy=args.tool_strategy,
     )
 
     async def _run():
@@ -145,6 +146,9 @@ def main():
     query_parser.add_argument("--llm-key", default=None, help="LLM API key")
     query_parser.add_argument("--llm-model", default="qwen2.5:7b", help="LLM model name")
     query_parser.add_argument("--max-turns", type=int, default=10, help="Max navigation turns (default: 10)")
+    query_parser.add_argument("--tool-strategy", default="auto",
+                                choices=["auto", "tools", "functions", "react"],
+                                help="Tool calling strategy: auto(自动降级)/tools/functions/react")
     query_parser.add_argument("-v", "--verbose", action="store_true", help="Verbose logging")
 
     args = parser.parse_args()

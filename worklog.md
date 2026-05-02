@@ -23,3 +23,29 @@ Stage Summary:
 - CLI interface for compile and query operations
 - 21 test documents + 51-document large corpus for testing
 - All tests passed successfully
+
+---
+Task ID: 2
+Agent: main
+Task: Fix navigator tool calling compatibility - "Input should be 'function'" error
+
+Work Log:
+- Diagnosed the error: LLM API returns 400 with code 20015 "Input should be 'function'"
+- Root cause: Many LLM APIs (智谱GLM, 通义千问, etc.) don't support OpenAI's `tools` parameter format
+- Implemented three tool-calling strategies with automatic fallback detection:
+  1. "tools" - OpenAI chat completions tools format (Claude, GPT, etc.)
+  2. "functions" - OpenAI functions legacy format (partially compatible APIs)
+  3. "react" - ReAct-style text parsing (universal fallback, works with ANY LLM)
+- Added `_detect_strategy()` method that auto-detects API capability by trying minimal requests
+- Added `_clean_messages_for_functions()` and `_clean_messages_for_react()` to convert message formats
+- Added `_parse_react_response()` that parses ```tool``` blocks and inline function calls from text
+- Updated ServeConfig with `tool_strategy` parameter (default: "auto")
+- Updated CLI with `--tool-strategy` argument
+- Updated README with compatibility documentation
+- Verified offline demo still passes after changes
+
+Stage Summary:
+- Navigator now supports any OpenAI-compatible LLM API, regardless of tool calling support
+- Auto-detection: tools → functions → react (automatic fallback)
+- Users can force strategy with --tool-strategy react for maximum compatibility
+- Fix resolves the reported "Input should be 'function'" error

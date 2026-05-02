@@ -157,6 +157,31 @@ python scripts/generate_test_corpus.py
 | `--llm-model` | qwen2.5:7b | LLM 模型名称 |
 | `--llm-concurrent` | 16 | 最大并发 LLM 调用数 |
 
+## 工具调用策略（兼容性）
+
+导航 Agent 支持三种工具调用格式，**自动降级检测**，兼容各种 LLM API：
+
+| 策略 | 说明 | 适用 API |
+|------|------|----------|
+| `tools` | OpenAI tools 标准格式 | OpenAI, Claude, 部分 Ollama 模型 |
+| `functions` | OpenAI functions 旧格式 | 通义千问、智谱GLM、部分国产 API |
+| `react` | ReAct 纯文本格式（通用） | **任何 LLM 均可**，无工具调用依赖 |
+
+默认 `--tool-strategy auto` 会自动检测 API 支持的格式（按 tools → functions → react 顺序尝试）。
+
+```bash
+# 自动检测（推荐）
+python -m corpus2skill query --output ./my_output --query "如何修改货币？"
+
+# 强制使用 ReAct（适用于任何 LLM）
+python -m corpus2skill query --output ./my_output --query "如何修改货币？" --tool-strategy react
+
+# 如果遇到 "Input should be 'function'" 报错，直接用：
+python -m corpus2skill query --output ./my_output --query "如何修改货币？" --tool-strategy react
+```
+
+**ReAct 模式原理**：在 system prompt 中描述工具格式，LLM 输出 `\`\`\`tool\n{"name": "view_file", "arguments": {...}}\n\`\`` 代码块，程序解析并执行，结果以文本形式回传。这种方式不需要 API 原生支持 function calling，因此兼容所有 LLM。
+
 ## 异步并发设计
 
 整个系统基于 Python asyncio 构建，支持高并发：
@@ -164,7 +189,7 @@ python scripts/generate_test_corpus.py
 - **嵌入阶段**：批处理向量化（TF-IDF 或 Sentence-Transformer）
 - **聚类阶段**：NumPy 向量化运算 + sklearn K-Means
 - **LLM 摘要**：异步信号量控制并发（默认16路并发）
-- **导航查询**：异步 HTTP 客户端调用 LLM API，支持工具调用
+- **导航查询**：异步 HTTP 客户端调用 LLM API，三种工具调用策略自动降级
 
 ## 导航复杂度
 

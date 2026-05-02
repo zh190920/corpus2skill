@@ -82,6 +82,12 @@ class ServeConfig:
     llm_max_tokens: int = 2048
     max_turns: int = 10
     max_documents: int = 5
+    # Tool calling strategy: "auto" | "tools" | "functions" | "react"
+    # auto = try tools -> functions -> react (自动降级)
+    # tools = OpenAI tools 格式 (Claude, GPT, 等)
+    # functions = OpenAI functions 旧格式 (部分国产API)
+    # react = ReAct 纯文本格式 (任何LLM均可)
+    tool_strategy: str = "auto"
 
     def __post_init__(self):
         self.skills_dir = Path(self.skills_dir)
