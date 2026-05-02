@@ -1,8 +1,8 @@
 """
-Async LLM summarizer and labeler for Corpus2Skill.
+Corpus2Skill 异步 LLM 摘要生成器。
 
-Uses OpenAI-compatible API (supports Ollama, vLLM, LM Studio, etc.)
-for generating cluster summaries and filesystem-safe labels.
+使用 OpenAI 兼容 API（支持 Ollama、vLLM、LM Studio 等）
+生成聚类摘要和文件系统安全的标签。
 """
 
 from __future__ import annotations
@@ -20,43 +20,45 @@ from .loader import Document
 
 logger = logging.getLogger(__name__)
 
-# --- Prompt Templates ---
+# --- 提示词模板 ---
 
-DOC_SUMMARY_PROMPT = """Summarize the following document in 2-3 concise sentences.
-Focus on: what the document covers, what questions it answers, and key terms or features mentioned.
+DOC_SUMMARY_PROMPT = """请用2-3句简洁的中文概括以下文档内容。
+重点关注：文档涵盖什么内容、能回答哪些问题、提到了哪些关键术语或功能。
 
-Document Title: {title}
-Document Content:
+文档标题: {title}
+文档内容:
 {content}
 
-Summary:"""
+摘要:"""
 
-CLUSTER_SUMMARY_PROMPT = """You are analyzing a cluster of related documents. Write a concise summary (3-5 sentences) that describes:
-1. The overall topic area of this cluster
-2. The types of questions these documents can answer
-3. Key terms, features, or concepts covered
+CLUSTER_SUMMARY_PROMPT = """你正在分析一组相关文档。请用3-5句中文写一段简洁的摘要，描述：
+1. 这组文档的整体主题领域
+2. 这些文档能回答什么类型的问题
+3. 涵盖的关键术语、功能或概念
 
-Document summaries in this cluster:
+该聚类中的文档摘要:
 {summaries}
 
-Cluster Summary:"""
+聚类摘要:"""
 
-LABEL_PROMPT = """Generate a short, filesystem-safe label (2-5 words, lowercase, hyphen-separated) for the following cluster of documents.
-The label should be descriptive of the topic and suitable as a directory name.
-Examples: "wix-payments-ecosystem", "domain-dns-management", "restaurant-orders"
+LABEL_PROMPT = """为以下文档聚类生成一个简短的、文件系统安全的标签（2-5个词，小写，用连字符分隔）。
+标签应该描述主题并适合作为目录名。
+示例: "wix-payments-ecosystem", "domain-dns-management", "restaurant-orders"
+对于中文主题，请使用拼音或英文翻译作为标签。
+示例: "zhifu-peizhi"(支付配置), "yuming-guanli"(域名管理), "dianpu-jiemian"(店铺界面)
 
-Cluster summary:
+聚类摘要:
 {summary}
 
-Label:"""
+标签:"""
 
-SYSTEM_PROMPT = "You are a helpful assistant that writes concise, accurate summaries and labels for document clusters."
+SYSTEM_PROMPT = "你是一个有帮助的助手，擅长为文档聚类撰写简洁、准确的中文摘要和标签。"
 
 
 class AsyncLLMClient:
-    """Async OpenAI-compatible LLM client with concurrency control.
+    """异步 OpenAI 兼容 LLM 客户端，支持并发控制。
 
-    Supports Ollama, vLLM, LM Studio, or any OpenAI-compatible API.
+    支持 Ollama、vLLM、LM Studio 或任何 OpenAI 兼容 API。
     """
 
     def __init__(
@@ -95,12 +97,12 @@ class AsyncLLMClient:
             await self._session.close()
 
     async def generate(self, prompt: str, system: str = SYSTEM_PROMPT) -> str:
-        """Generate a completion for a single prompt with concurrency control."""
+        """带并发控制的单次生成。"""
         async with self._semaphore:
             return await self._generate_inner(prompt, system)
 
     async def _generate_inner(self, prompt: str, system: str) -> str:
-        """Internal generation with retry logic."""
+        """带重试逻辑的内部生成。"""
         session = await self._get_session()
         payload = {
             "model": self.model,
@@ -124,30 +126,30 @@ class AsyncLLMClient:
                         return content.strip()
                     elif resp.status == 429:
                         wait = min(2 ** attempt * 2, 30)
-                        logger.warning(f"Rate limited, waiting {wait}s...")
+                        logger.warning(f"请求被限流，等待 {wait}s...")
                         await asyncio.sleep(wait)
                     else:
                         text = await resp.text()
-                        logger.error(f"LLM API error {resp.status}: {text[:200]}")
-                        raise RuntimeError(f"LLM API error {resp.status}")
+                        logger.error(f"LLM API 错误 {resp.status}: {text[:200]}")
+                        raise RuntimeError(f"LLM API 错误 {resp.status}")
             except aiohttp.ClientError as e:
-                logger.warning(f"LLM request failed (attempt {attempt+1}): {e}")
+                logger.warning(f"LLM 请求失败（第 {attempt+1} 次尝试）: {e}")
                 if attempt < 2:
                     await asyncio.sleep(2 ** attempt)
 
-        raise RuntimeError(f"LLM generation failed after 3 attempts")
+        raise RuntimeError(f"LLM 生成在 3 次尝试后失败")
 
     async def batch_generate(
         self, prompts: List[Tuple[str, str]], system: str = SYSTEM_PROMPT
     ) -> List[str]:
-        """Generate completions for multiple prompts concurrently.
+        """并发生成多个提示的完成结果。
 
         Args:
-            prompts: List of (prompt_text, prompt_id) tuples.
-            system: System prompt.
+            prompts: (提示文本, 提示ID) 元组列表。
+            system: 系统提示词。
 
         Returns:
-            List of generated strings, same order as input.
+            生成的字符串列表，与输入顺序相同。
         """
         tasks = [self.generate(prompt, system) for prompt, _ in prompts]
         results = await asyncio.gather(*tasks, return_exceptions=True)
@@ -155,7 +157,7 @@ class AsyncLLMClient:
         outputs = []
         for i, result in enumerate(results):
             if isinstance(result, Exception):
-                logger.error(f"Failed to generate for prompt {i}: {result}")
+                logger.error(f"第 {i} 个提示生成失败: {result}")
                 outputs.append("")
             else:
                 outputs.append(result)
@@ -164,12 +166,12 @@ class AsyncLLMClient:
 
 
 class ClusterSummarizer:
-    """Generates summaries and labels for cluster nodes using an LLM.
+    """使用 LLM 为聚类节点生成摘要和标签。
 
-    Implements the two-phase summarization from the paper:
-    1. Document-level summaries (one per document)
-    2. Cluster-level summaries (one per cluster node, bottom-up)
-    3. Labels (filesystem-safe, 2-5 words)
+    实现论文中的两阶段摘要：
+    1. 文档级摘要（每个文档一个）
+    2. 聚类级摘要（每个聚类节点一个，自底向上）
+    3. 标签（文件系统安全，2-5个词）
     """
 
     def __init__(self, llm_client: AsyncLLMClient):
@@ -179,80 +181,79 @@ class ClusterSummarizer:
     async def summarize_documents(
         self, documents: List[Document], batch_size: int = 32
     ) -> Dict[str, str]:
-        """Generate summaries for all documents.
+        """为所有文档生成摘要。
 
         Args:
-            documents: List of Document objects.
-            batch_size: Number of concurrent LLM calls per batch.
+            documents: Document 对象列表。
+            batch_size: 每批并发 LLM 调用数。
 
         Returns:
-            Dict mapping doc_id -> summary text.
+            doc_id -> 摘要文本 的映射字典。
         """
-        logger.info(f"Summarizing {len(documents)} documents...")
+        logger.info(f"正在为 {len(documents)} 个文档生成摘要...")
 
-        # Prepare prompts
+        # 准备提示词
         prompts = []
         for doc in documents:
             prompt = DOC_SUMMARY_PROMPT.format(
                 title=doc.title,
-                content=doc.content[:3000],  # Truncate for prompt efficiency
+                content=doc.content[:3000],  # 截断以提高效率
             )
             prompts.append((prompt, doc.doc_id))
 
-        # Process in batches
+        # 分批处理
         all_results = []
         for i in range(0, len(prompts), batch_size):
             batch = prompts[i : i + batch_size]
             results = await self.llm.batch_generate(batch)
             all_results.extend(results)
-            logger.info(f"Summarized documents {i+1}-{min(i+batch_size, len(prompts))}/{len(prompts)}")
+            logger.info(f"已完成 {i+1}-{min(i+batch_size, len(prompts))}/{len(prompts)} 个文档的摘要")
 
-        # Map doc_id -> summary
+        # 映射 doc_id -> 摘要
         for i, doc in enumerate(documents):
             self._doc_summaries[doc.doc_id] = all_results[i] if i < len(all_results) else doc.title
 
-        logger.info(f"Document summarization complete: {len(self._doc_summaries)} summaries")
+        logger.info(f"文档摘要生成完成: {len(self._doc_summaries)} 个摘要")
         return self._doc_summaries
 
     async def summarize_clusters(
         self, nodes: List[ClusterNode], documents: List[Document]
     ) -> None:
-        """Generate summaries and labels for all cluster nodes, bottom-up.
+        """为所有聚类节点生成摘要和标签，自底向上。
 
-        This traverses the hierarchy from leaves to roots, generating
-        summaries at each level based on child summaries.
+        从叶子到根遍历层次结构，基于子节点摘要生成每个层级的摘要。
         """
-        # Build doc_id -> content mapping
+        # 构建 doc_id -> content 映射
         doc_map = {d.doc_id: d for d in documents}
 
-        # Collect all nodes in bottom-up order
+        # 按自底向上顺序收集所有节点
         all_nodes = self._collect_nodes_bottom_up(nodes)
 
-        logger.info(f"Summarizing {len(all_nodes)} cluster nodes...")
+        logger.info(f"正在为 {len(all_nodes)} 个聚类节点生成摘要...")
 
-        # Process level by level (bottom-up)
+        # 逐层处理（自底向上）
         current_level = 1
         while True:
             level_nodes = [n for n in all_nodes if n.level == current_level]
             if not level_nodes:
                 break
 
-            logger.info(f"Summarizing {len(level_nodes)} nodes at level {current_level}")
+            logger.info(f"正在为第 {current_level} 层的 {len(level_nodes)} 个节点生成摘要")
 
-            # Prepare cluster summary prompts
+            # 准备聚类摘要提示词
             prompts = []
             for node in level_nodes:
                 child_summaries = self._get_child_summaries(node, doc_map)
                 prompt = CLUSTER_SUMMARY_PROMPT.format(summaries=child_summaries)
                 prompts.append((prompt, node.node_id))
 
-            # Generate summaries
+            # 生成摘要
             if prompts:
                 results = await self.llm.batch_generate(prompts)
                 for i, node in enumerate(level_nodes):
                     node.summary = results[i] if i < len(results) else ""
 
-            # Generate labels
+            # 生成标签
             label_prompts = []
             for node in level_nodes:
                 prompt = LABEL_PROMPT.format(summary=node.summary[:500])
@@ -266,12 +267,12 @@ class ClusterSummarizer:
 
             current_level += 1
 
-        logger.info("Cluster summarization complete")
+        logger.info("聚类摘要生成完成")
 
     def _get_child_summaries(
         self, node: ClusterNode, doc_map: Dict[str, Document]
     ) -> str:
-        """Collect summaries of children for a cluster node."""
+        """收集聚类节点的子节点摘要。"""
         summaries = []
 
         if node.children:
@@ -279,7 +280,7 @@ class ClusterSummarizer:
                 if child.summary:
                     summaries.append(f"- {child.label}: {child.summary}")
                 elif child.doc_ids:
-                    # Leaf node without summary yet - use doc titles
+                    # 尚无摘要的叶子节点 - 使用文档标题
                     titles = []
                     for did in child.doc_ids[:5]:
                         doc = doc_map.get(did)
@@ -287,7 +288,7 @@ class ClusterSummarizer:
                             titles.append(doc.title)
                     summaries.append(f"- {child.label or child.node_id}: {', '.join(titles)}")
         elif node.doc_ids:
-            # Leaf cluster - use document summaries
+            # 叶子聚类 - 使用文档摘要
             for did in node.doc_ids[:10]:
                 if did in self._doc_summaries:
                     summaries.append(f"- {self._doc_summaries[did]}")
@@ -297,12 +298,12 @@ class ClusterSummarizer:
                         summaries.append(f"- {doc.title}")
 
         if not summaries:
-            return "No documents available."
+            return "暂无文档。"
 
         return "\n".join(summaries)
 
     def _collect_nodes_bottom_up(self, roots: List[ClusterNode]) -> List[ClusterNode]:
-        """Collect all nodes in bottom-up order (leaves first, roots last)."""
+        """按自底向上顺序收集所有节点（叶子优先，根最后）。"""
         visited = set()
         result = []
 
@@ -321,20 +322,20 @@ class ClusterSummarizer:
 
     @staticmethod
     def _sanitize_label(raw: str) -> str:
-        """Sanitize a raw label into a filesystem-safe, hyphen-separated form."""
-        # Remove quotes, punctuation, and extra whitespace
+        """将原始标签清理为文件系统安全的连字符分隔形式。"""
+        # 移除引号、标点和多余空格
         label = raw.strip().strip('"\'`')
-        # Convert to lowercase
+        # 转为小写
         label = label.lower()
-        # Replace spaces and underscores with hyphens
+        # 将空格和下划线替换为连字符
         label = re.sub(r"[\s_]+", "-", label)
-        # Remove non-alphanumeric characters (except hyphens)
+        # 移除非字母数字字符（保留连字符，保留中文拼音字母）
         label = re.sub(r"[^a-z0-9\-]", "", label)
-        # Collapse multiple hyphens
+        # 合并多个连续连字符
         label = re.sub(r"-{2,}", "-", label)
-        # Trim leading/trailing hyphens
+        # 去除首尾连字符
         label = label.strip("-")
-        # Limit length
+        # 限制长度
         label = label[:50]
 
         return label or "unnamed"

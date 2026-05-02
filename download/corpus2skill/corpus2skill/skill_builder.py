@@ -1,15 +1,15 @@
 """
-Skill tree builder - materializes the cluster hierarchy as navigable files.
+技能树构建器 - 将聚类层次结构物化为可导航的文件。
 
-Creates the filesystem structure:
+创建文件系统结构：
 - skills/
   - skill-XX-label/
-    - SKILL.md          (root level: skill overview + sub-group listing)
+    - SKILL.md          (根层级：技能概览 + 子分组列表)
     - group-XX-label/
-      - INDEX.md        (mid level: subgroup or document listing)
+      - INDEX.md        (中间层级：子分组或文档列表)
       - group-XX-label/
-        - INDEX.md      (leaf level: document IDs + titles)
-  - documents.json       (full document store, keyed by doc_id)
+        - INDEX.md      (叶子层级：文档 ID + 标题)
+  - documents.json       (完整文档存储，以 doc_id 为键)
 """
 
 from __future__ import annotations
@@ -28,12 +28,12 @@ logger = logging.getLogger(__name__)
 
 
 class SkillBuilder:
-    """Builds the navigable skill tree from clustered hierarchy.
+    """从聚类层次结构构建可导航的技能树。
 
-    Materializes the hierarchy as:
-    - SKILL.md files at root level (skill directories)
-    - INDEX.md files at mid/leaf levels (group directories)
-    - documents.json for full-text retrieval
+    将层次结构物化为：
+    - SKILL.md 文件位于根层级（技能目录）
+    - INDEX.md 文件位于中间/叶子层级（分组目录）
+    - documents.json 用于全文检索
     """
 
     def __init__(
@@ -49,21 +49,21 @@ class SkillBuilder:
         self._skill_counter = 0
 
     def build(self, roots: List[ClusterNode], documents: List[Document]) -> Path:
-        """Build the complete skill tree.
+        """构建完整的技能树。
 
         Args:
-            roots: Top-level cluster nodes.
-            documents: All documents.
+            roots: 顶层聚类节点。
+            documents: 所有文档。
 
         Returns:
-            Path to the skills directory.
+            技能目录的路径。
         """
         self.skills_dir.mkdir(parents=True, exist_ok=True)
 
-        # Write documents store
+        # 写入文档存储
         self._write_documents_json(documents)
 
-        # Build each skill tree
+        # 构建每个技能树
         for root in roots:
             self._skill_counter += 1
             skill_label = root.label or f"skill-{self._skill_counter:02d}"
@@ -72,46 +72,46 @@ class SkillBuilder:
 
             self._build_skill_dir(root, skill_dir, is_root=True)
 
-        logger.info(f"Skill tree built: {self._skill_counter} skills in {self.skills_dir}")
+        logger.info(f"技能树已构建: {self._skill_counter} 个技能在 {self.skills_dir}")
         return self.skills_dir
 
     def _build_skill_dir(self, node: ClusterNode, target_dir: Path, is_root: bool = False):
-        """Recursively build a skill or group directory."""
+        """递归构建技能或分组目录。"""
         target_dir.mkdir(parents=True, exist_ok=True)
 
         if is_root:
-            # Write SKILL.md
+            # 写入 SKILL.md
             self._write_skill_md(node, target_dir)
         else:
-            # Write INDEX.md
+            # 写入 INDEX.md
             self._write_index_md(node, target_dir)
 
-        # Recurse into children
+        # 递归子节点
         for i, child in enumerate(node.children):
             child_label = child.label or f"group-{i:02d}"
             child_dir_name = f"group-{i:02d}-{child_label}"
             child_dir = target_dir / child_dir_name
 
             if child.children:
-                # Mid-level node with sub-groups
+                # 中间层级节点，有子分组
                 self._build_skill_dir(child, child_dir, is_root=False)
             elif self.compact and not child.children and child.doc_ids:
-                # Compact mode: merge leaf into parent INDEX.md
+                # 紧凑模式：将叶子合并到父级 INDEX.md
                 pass
             else:
-                # Leaf node
+                # 叶子节点
                 self._build_leaf_dir(child, child_dir)
 
     def _build_leaf_dir(self, node: ClusterNode, target_dir: Path):
-        """Build a leaf-level directory with INDEX.md listing documents."""
+        """构建带有 INDEX.md 文档列表的叶子目录。"""
         target_dir.mkdir(parents=True, exist_ok=True)
         self._write_index_md(node, target_dir, is_leaf=True)
 
     def _write_skill_md(self, node: ClusterNode, skill_dir: Path):
-        """Write SKILL.md for a root-level skill directory."""
+        """为根层级技能目录写入 SKILL.md。"""
         frontmatter = {
             "name": f"skill-{self._skill_counter:02d}-{node.label or 'unnamed'}",
-            "description": node.summary or f"Documents about {node.label or 'various topics'}",
+            "description": node.summary or f"关于 {node.label or '各种主题'} 的文档",
             "level": node.level,
             "num_documents": node.num_documents,
         }
@@ -121,47 +121,47 @@ class SkillBuilder:
             yaml.dump(frontmatter, default_flow_style=False, allow_unicode=True).strip(),
             "---",
             "",
-            "## Contents",
+            "## 目录",
             "",
         ]
 
         if node.children:
-            # List sub-groups
-            lines.append("### Sub-groups (directories)")
+            # 列出子分组
+            lines.append("### 子分组（目录）")
             for i, child in enumerate(node.children):
                 child_label = child.label or f"group-{i:02d}"
                 child_dir = f"group-{i:02d}-{child_label}"
                 n_docs = child.num_documents
-                desc = child.summary[:80] + "..." if child.summary and len(child.summary) > 80 else (child.summary or "No description")
-                lines.append(f"- `{child_dir}/` ({n_docs} docs): {desc}")
+                desc = child.summary[:80] + "..." if child.summary and len(child.summary) > 80 else (child.summary or "无描述")
+                lines.append(f"- `{child_dir}/` ({n_docs} 个文档): {desc}")
             lines.append("")
-            lines.append("### Navigation Instructions")
-            lines.append("- Read sub-group INDEX.md files to find relevant documents")
+            lines.append("### 导航说明")
+            lines.append("- 阅读子分组的 INDEX.md 文件以查找相关文档")
         elif node.doc_ids:
-            # Root node that is also a leaf (flat skill)
-            lines.append(f"### Documents ({len(node.doc_ids)} items)")
+            # 也是叶子的根节点（扁平技能）
+            lines.append(f"### 文档 ({len(node.doc_ids)} 项)")
             for doc_id in node.doc_ids:
                 summary = self.doc_summaries.get(doc_id, "")
                 title = summary[:60] if summary else doc_id
                 lines.append(f"- `{doc_id}`: {title}")
             lines.append("")
-            lines.append("### Navigation Instructions")
-            lines.append("- Use `get_document(doc_id)` to retrieve full document text")
+            lines.append("### 导航说明")
+            lines.append("- 使用 `get_document(doc_id)` 检索文档全文")
         else:
-            lines.append("### Navigation Instructions")
-            lines.append("- No documents or sub-groups available")
+            lines.append("### 导航说明")
+            lines.append("- 暂无文档或子分组")
 
         lines.append("")
 
         skill_md = skill_dir / "SKILL.md"
         skill_md.write_text("\n".join(lines), encoding="utf-8")
-        logger.debug(f"Wrote {skill_md}")
+        logger.debug(f"已写入 {skill_md}")
 
     def _write_index_md(self, node: ClusterNode, target_dir: Path, is_leaf: bool = False):
-        """Write INDEX.md for a mid-level or leaf group directory."""
+        """为中间层级或叶子分组目录写入 INDEX.md。"""
         frontmatter = {
             "name": node.node_id,
-            "description": node.summary or f"Documents about {node.label or 'various topics'}",
+            "description": node.summary or f"关于 {node.label or '各种主题'} 的文档",
             "level": node.level,
             "num_documents": node.num_documents,
         }
@@ -174,34 +174,34 @@ class SkillBuilder:
         ]
 
         if node.children:
-            # Mid-level: list sub-groups
-            lines.append("### Sub-groups (directories)")
+            # 中间层级：列出子分组
+            lines.append("### 子分组（目录）")
             for i, child in enumerate(node.children):
                 child_label = child.label or f"group-{i:02d}"
                 child_dir = f"group-{i:02d}-{child_label}"
                 n_docs = child.num_documents
-                desc = child.summary[:80] + "..." if child.summary and len(child.summary) > 80 else (child.summary or "No description")
-                lines.append(f"- `{child_dir}/` ({n_docs} docs): {desc}")
+                desc = child.summary[:80] + "..." if child.summary and len(child.summary) > 80 else (child.summary or "无描述")
+                lines.append(f"- `{child_dir}/` ({n_docs} 个文档): {desc}")
             lines.append("")
-            lines.append("### Navigation Instructions")
-            lines.append("- Read sub-group INDEX.md files for more detail")
+            lines.append("### 导航说明")
+            lines.append("- 阅读子分组的 INDEX.md 文件以获取更多详情")
         else:
-            # Leaf level: list documents
-            lines.append(f"### Documents ({len(node.doc_ids)} items)")
+            # 叶子层级：列出文档
+            lines.append(f"### 文档 ({len(node.doc_ids)} 项)")
             for doc_id in node.doc_ids:
                 summary = self.doc_summaries.get(doc_id, "")
                 title = summary[:60] if summary else doc_id
                 lines.append(f"- `{doc_id}`: {title}")
             lines.append("")
-            lines.append("### Navigation Instructions")
-            lines.append("- Use `get_document(doc_id)` to retrieve full document text")
+            lines.append("### 导航说明")
+            lines.append("- 使用 `get_document(doc_id)` 检索文档全文")
 
         index_md = target_dir / "INDEX.md"
         index_md.write_text("\n".join(lines), encoding="utf-8")
-        logger.debug(f"Wrote {index_md}")
+        logger.debug(f"已写入 {index_md}")
 
     def _write_documents_json(self, documents: List[Document]):
-        """Write the document store (documents.json)."""
+        """写入文档存储（documents.json）。"""
         doc_store = {}
         for doc in documents:
             doc_store[doc.doc_id] = {
@@ -213,4 +213,4 @@ class SkillBuilder:
 
         output_path = self.output_dir / "documents.json"
         output_path.write_text(json.dumps(doc_store, ensure_ascii=False, indent=2), encoding="utf-8")
-        logger.info(f"Wrote {len(doc_store)} documents to {output_path}")
+        logger.info(f"已写入 {len(doc_store)} 个文档到 {output_path}")

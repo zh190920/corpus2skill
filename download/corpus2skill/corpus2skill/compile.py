@@ -1,8 +1,8 @@
 """
-Corpus2Skill Compilation Pipeline.
+Corpus2Skill 编译流水线。
 
-Offline compile phase: transforms a raw document corpus into a navigable skill tree.
-Steps: Load → Embed → Cluster → Summarize → Label → Build
+离线编译阶段：将原始文档语料转换为可导航的技能树。
+步骤：加载 → 嵌入 → 聚类 → 摘要 → 标签 → 构建
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ logger = logging.getLogger(__name__)
 
 
 class Corpus2SkillCompiler:
-    """Main compilation pipeline.
+    """主编译流水线。
 
-    Usage:
+    用法:
         config = CompileConfig(input_dir="./corpus", output_dir="./output")
         compiler = Corpus2SkillCompiler(config)
         await compiler.compile()
@@ -41,39 +41,40 @@ class Corpus2SkillCompiler:
         self.doc_summaries: Dict[str, str] = {}
 
     async def compile(self) -> Path:
-        """Run the full compilation pipeline.
+        """运行完整编译流水线。
 
         Returns:
-            Path to the output skills directory.
+            输出技能目录的路径。
         """
         start = time.time()
         logger.info("=" * 60)
-        logger.info("Corpus2Skill Compilation Starting")
+        logger.info("Corpus2Skill 编译开始")
         logger.info("=" * 60)
 
-        # Step 1: Load documents
-        logger.info("\n[1/5] Loading documents...")
+        # 步骤1：加载文档
+        logger.info("\n[1/5] 加载文档...")
         self.documents = load_documents(
             self.config.input_dir,
             max_chars=self.config.max_doc_chars,
         )
         if not self.documents:
-            raise ValueError(f"No documents found in {self.config.input_dir}")
-        logger.info(f"  Loaded {len(self.documents)} documents")
+            raise ValueError(f"在 {self.config.input_dir} 中未找到文档")
+        logger.info(f"  已加载 {len(self.documents)} 个文档")
 
-        # Step 2: Embed documents
-        logger.info("\n[2/5] Embedding documents...")
+        # 步骤2：嵌入文档
+        logger.info("\n[2/5] 嵌入文档...")
         embed_backend = create_embed_backend(
             backend=self.config.embed_backend,
             embed_dim=self.config.embed_dim,
             embed_model=self.config.embed_model,
+            language=self.config.language,
         )
         texts = [f"{d.title}\n{d.content}" for d in self.documents]
         self.embeddings = await embed_backend.embed(texts)
-        logger.info(f"  Embedding shape: {self.embeddings.shape}")
+        logger.info(f"  嵌入形状: {self.embeddings.shape}")
 
-        # Step 3: Hierarchical clustering
-        logger.info("\n[3/5] Hierarchical clustering...")
+        # 步骤3：层次聚类
+        logger.info("\n[3/5] 层次聚类...")
         doc_ids = [d.doc_id for d in self.documents]
         doc_contents = [d.content for d in self.documents]
         clusterer = HierarchicalClusterer(
@@ -83,10 +84,10 @@ class Corpus2SkillCompiler:
             embed_backend=embed_backend,
         )
         self.roots = clusterer.cluster(doc_ids, self.embeddings, doc_contents)
-        logger.info(f"  Created {len(self.roots)} top-level skills")
+        logger.info(f"  创建了 {len(self.roots)} 个顶层技能")
 
-        # Step 4: LLM Summarization and Labeling
-        logger.info("\n[4/5] LLM summarization and labeling...")
+        # 步骤4：LLM 摘要和标签
+        logger.info("\n[4/5] LLM 摘要和标签生成...")
         llm_client = AsyncLLMClient(
             base_url=self.config.llm_base_url,
             api_key=self.config.llm_api_key,
@@ -98,16 +99,16 @@ class Corpus2SkillCompiler:
         try:
             summarizer = ClusterSummarizer(llm_client)
 
-            # Document-level summaries
+            # 文档级摘要
             self.doc_summaries = await summarizer.summarize_documents(self.documents)
 
-            # Cluster-level summaries and labels
+            # 聚类级摘要和标签
             await summarizer.summarize_clusters(self.roots, self.documents)
         finally:
             await llm_client.close()
 
-        # Step 5: Build skill tree
-        logger.info("\n[5/5] Building skill tree...")
+        # 步骤5：构建技能树
+        logger.info("\n[5/5] 构建技能树...")
         builder = SkillBuilder(
             output_dir=self.config.output_dir,
             doc_summaries=self.doc_summaries,
@@ -117,23 +118,23 @@ class Corpus2SkillCompiler:
 
         elapsed = time.time() - start
         logger.info("\n" + "=" * 60)
-        logger.info(f"Compilation complete in {elapsed:.1f}s")
-        logger.info(f"  Output: {self.config.output_dir}")
-        logger.info(f"  Skills: {len(self.roots)}")
-        logger.info(f"  Documents: {len(self.documents)}")
+        logger.info(f"编译完成，耗时 {elapsed:.1f}s")
+        logger.info(f"  输出目录: {self.config.output_dir}")
+        logger.info(f"  技能数: {len(self.roots)}")
+        logger.info(f"  文档数: {len(self.documents)}")
         logger.info("=" * 60)
 
         return skills_dir
 
 
 async def compile_corpus(config: CompileConfig) -> Path:
-    """Convenience function to compile a corpus.
+    """编译语料的便捷函数。
 
     Args:
-        config: Compilation configuration.
+        config: 编译配置。
 
     Returns:
-        Path to the skills directory.
+        技能目录的路径。
     """
     compiler = Corpus2SkillCompiler(config)
     return await compiler.compile()

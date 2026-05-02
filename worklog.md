@@ -1,51 +1,29 @@
 ---
 Task ID: 1
 Agent: main
-Task: Implement Corpus2Skill system based on arXiv:2604.14572
+Task: 修复 navigator LLM API tool calling 格式错误 + 全面中文化 Corpus2Skill 系统
 
 Work Log:
-- Searched and read the paper "Don't Retrieve, Navigate: Distilling Enterprise Knowledge into Navigable Agent Skills for QA and RAG" (arXiv:2604.14572)
-- Read the official GitHub repository (dukesun99/Corpus2Skill) for implementation reference
-- Designed and implemented the complete Python project with async concurrent architecture
-- Implemented 10 core modules: __init__, __main__, config, loader, embedder, clustering, summarizer, skill_builder, navigator, compile
-- Created 21 test documents across Wix-like enterprise knowledge base topics
-- Generated 51-document large test corpus across 9 topics
-- Created 3 demo/test scripts: full demo (with LLM), offline demo (no LLM), corpus generator
-- Verified compilation pipeline end-to-end with offline demo
-- Built multi-level skill hierarchy (3 top-level skills, 7 sub-groups, 21 documents)
+- 读取并分析了所有源码文件：navigator.py, summarizer.py, skill_builder.py, embedder.py, config.py, compile.py, __main__.py, loader.py, clustering.py, demo scripts
+- 定位了 LLM API 错误根因：国产 API（如智谱/ChatGLM）不支持 OpenAI tools 格式，报错 "Input should be 'function'"
+- 修复 navigator.py：改进策略自动检测逻辑，tools/functions 失败时自动降级到 react（纯文本工具调用）
+- 全面中文化 navigator.py：系统提示词、工具描述、ReAct 提示词、日志消息
+- 全面中文化 summarizer.py：文档摘要提示词、聚类摘要提示词、标签生成提示词、系统提示词
+- 全面中文化 skill_builder.py：SKILL.md/INDEX.md 模板（目录、子分组、导航说明、文档列表）
+- 适配中文 embedder.py：TF-IDF 后端新增 chinese 语言模式，使用字符级 n-gram 分析器（无需分词器）
+- 更新 config.py：新增 language 参数（默认 "chinese"），更新默认 sentence 模型为中文模型
+- 更新 loader.py：从 Markdown 内容中提取第一个 # 标题作为文档标题（替代文件名 .title()）
+- 创建 20 个中文测试文档（test_corpus_zh/）：覆盖支付、域名、电商、配送、预订、餐厅、SEO、性能、会员、账户、隐私、邮件营销、博客、分析、移动应用、POS、在线课程
+- 更新 demo_no_llm.py：使用中文语料库，支持 pypinyin 生成拼音标签
+- 更新 demo.py：中文查询示例，默认使用 react 策略
+- 更新 __main__.py CLI：中文帮助信息，新增 --language 参数
+- 更新 compile.py：传递 language 参数到嵌入后端
+- 安装 pypinyin 依赖用于中文标题转拼音标签
+- 成功验证离线编译：20 个中文文档 → 3 个技能 → SKILL.md/INDEX.md 全中文输出
 
 Stage Summary:
-- Complete Corpus2Skill Python implementation in /home/z/my-project/download/corpus2skill/
-- Supports TF-IDF (no GPU needed) and Sentence-Transformer embedding backends
-- Async concurrent LLM client with semaphore-based rate limiting
-- OpenAI-compatible API support (Ollama, vLLM, LM Studio, OpenAI)
-- Navigation agent with view_file + get_document tools
-- CLI interface for compile and query operations
-- 21 test documents + 51-document large corpus for testing
-- All tests passed successfully
-
----
-Task ID: 2
-Agent: main
-Task: Fix navigator tool calling compatibility - "Input should be 'function'" error
-
-Work Log:
-- Diagnosed the error: LLM API returns 400 with code 20015 "Input should be 'function'"
-- Root cause: Many LLM APIs (智谱GLM, 通义千问, etc.) don't support OpenAI's `tools` parameter format
-- Implemented three tool-calling strategies with automatic fallback detection:
-  1. "tools" - OpenAI chat completions tools format (Claude, GPT, etc.)
-  2. "functions" - OpenAI functions legacy format (partially compatible APIs)
-  3. "react" - ReAct-style text parsing (universal fallback, works with ANY LLM)
-- Added `_detect_strategy()` method that auto-detects API capability by trying minimal requests
-- Added `_clean_messages_for_functions()` and `_clean_messages_for_react()` to convert message formats
-- Added `_parse_react_response()` that parses ```tool``` blocks and inline function calls from text
-- Updated ServeConfig with `tool_strategy` parameter (default: "auto")
-- Updated CLI with `--tool-strategy` argument
-- Updated README with compatibility documentation
-- Verified offline demo still passes after changes
-
-Stage Summary:
-- Navigator now supports any OpenAI-compatible LLM API, regardless of tool calling support
-- Auto-detection: tools → functions → react (automatic fallback)
-- Users can force strategy with --tool-strategy react for maximum compatibility
-- Fix resolves the reported "Input should be 'function'" error
+- 修复了 navigator LLM API 400 错误：自动降级策略 tools → functions → react
+- 完成全面中文化：所有提示词、模板、日志、CLI 均已改为中文
+- 中文 TF-IDF 使用字符级 n-gram，无需分词器即可工作
+- 创建了 20 篇中文测试语料，离线编译验证通过
+- 版本从 1.0.0 升级到 1.1.0
