@@ -423,4 +423,3 @@ ClusterNode[] (填充 summary, label)
 
 每一步的数据转换都有明确的输入输出类型，模块间通过 `Document`、`ClusterNode`、`np.ndarray` 三种核心数据结构传递，实现了论文中从"语料库"到"可导航技能树"再到"Agent 精准回答"的完整闭环。
 
-

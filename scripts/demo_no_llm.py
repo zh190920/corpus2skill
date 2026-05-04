@@ -176,4 +176,7 @@ async def main():
 
 
 if __name__ == "__main__":
+    # Windows 安全：使用 SelectorEventLoop 避免 ProactorEventLoop 关闭报错
+    if sys.platform == "win32":
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     asyncio.run(main())

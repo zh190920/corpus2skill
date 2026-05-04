@@ -34,9 +34,9 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from config import CompileConfig, ServeConfig
-from compile import compile_corpus
-from navigator import NavigatorAgent
+from corpus2skill.config import CompileConfig, ServeConfig
+from corpus2skill.compile import compile_corpus
+from corpus2skill.navigator import NavigatorAgent
 
 logging.basicConfig(
     level=logging.INFO,
@@ -58,6 +58,23 @@ TEST_QUERIES = [
     "怎样创建会员区域？",
     "如何处理客户退货？",
 ]
+
+
+def _safe_asyncio_run(coro):
+    """Windows 安全的 asyncio.run() 封装。
+
+    解决 Windows 上 aiohttp 的 ProactorEventLoop 关闭时报错：
+    RuntimeError: Event loop is closed
+
+    根因：asyncio.run() 结束后关闭事件循环，但 aiohttp.ClientSession
+    的 __del__ 可能还在尝试清理连接。
+    """
+    if sys.platform == "win32":
+        # Windows: 使用 SelectorEventLoop 替代 ProactorEventLoop
+        # （Python 3.8+ 默认用 ProactorEventLoop，它和 aiohttp 配合有 bug）
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
+    return asyncio.run(coro)
 
 
 async def run_compile() -> Path:
@@ -202,4 +219,4 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    _safe_asyncio_run(main())

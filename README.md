@@ -230,6 +230,11 @@ num_documents: 5
 - `bb73d9`: Declined Payment Due to Suspected Fraud
 ```
 
+## Latest Updates
+
+- 2026-05-04 根据文件名关键词进行手册粗过滤，每个手册含有一个subagent执行内部的检索
+- 2026-05-03 实现基本异步两阶段功能
+
 ## 引用
 
 ```bibtex
